@@ -1,0 +1,1304 @@
+# MATTIA GYM 4.0
+## Specifica funzionale e tecnica per lo sviluppo da zero
+
+### 1. Direttive generali
+
+Realizzare una nuova applicazione denominata Mattia Gym 4.0, senza riutilizzare il codice delle versioni precedenti.
+
+L'applicazione deve essere personale, professionale, completa, veloce e utilizzabile quotidianamente. Non deve essere una semplice demo grafica.
+
+Integrare due componenti principali:
+
+- Gestionale professionale per allenamento, alimentazione e monitoraggio fisico.
+- Sistema motivazionale Saiyan ispirato all'universo Dragon Ball, con personaggio 3D personalizzabile e progressione virtuale collegata alle attività reali.
+
+In caso di conflitto tra requisiti precedenti e successivi, applicare sempre la decisione più recente.
+
+### 2. Piattaforma e architettura
+
+- Progressive Web App installabile dalla schermata Home di iPhone.
+- Compatibilità prioritaria con iPhone 13 Pro Max e Safari.
+- Compatibilità secondaria con computer e altri dispositivi mobili.
+- Pubblicazione tramite GitHub Pages.
+- Nessun abbonamento obbligatorio.
+- Nessuna API AI a pagamento.
+- Utilizzo offline delle funzionalità essenziali.
+- Database locale IndexedDB.
+- Sincronizzazione con database cloud gratuito e privato.
+- Priorità ai dati locali in caso di conflitto.
+- Sincronizzazione automatica al ritorno della connessione, mentre l'app è attiva.
+- Aggiornamenti senza perdita dei dati.
+- Architettura modulare, documentata ed espandibile.
+
+Tecnologie proposte:
+
+- TypeScript.
+- React.
+- Vite.
+- IndexedDB con Dexie.js.
+- Three.js per la rappresentazione 3D.
+- Service Worker e Web App Manifest.
+- Supabase come possibile database remoto, previa verifica del piano gratuito.
+- Libreria grafici leggera.
+- Web Workers per elaborazioni particolarmente pesanti.
+
+Non inserire chiavi amministrative, password o dati personali nel repository GitHub.
+
+### 3. Navigazione principale
+
+Barra inferiore composta da cinque sezioni:
+
+1. Home.
+2. Allenamento.
+3. Alimentazione.
+4. Fisico.
+5. Altro.
+
+La modalità Saiyan deve essere accessibile dalla Home tramite il personaggio.
+
+Le funzionalità secondarie devono essere raggiungibili dalle rispettive sezioni, evitando un'interfaccia eccessivamente affollata.
+
+### 4. Primo accesso
+
+Al primo accesso:
+
+- Aprire la procedura guidata di creazione del personaggio Saiyan.
+- Consentire la scelta delle caratteristiche estetiche iniziali.
+- Configurare i quattro giorni settimanali di allenamento una sola volta.
+- Consentire l'inserimento dei dati personali dalla Home.
+- Non rendere obbligatoria la compilazione immediata di tutti i dati nutrizionali e fisici.
+- Non ripetere la configurazione iniziale agli accessi successivi.
+
+Dopo la configurazione, aprire direttamente la Home.
+
+### 5. Home
+
+La Home deve mostrare prioritariamente:
+
+- Allenamento previsto.
+- Stato dei quattro allenamenti settimanali.
+- Calorie assunte.
+- Calorie bruciate.
+- Bilancio energetico.
+- Macronutrienti.
+- Peso corporeo.
+- Variazioni fisiche.
+- Andamento delle prestazioni.
+- Personaggio Saiyan 3D.
+- Livello attuale.
+- Esperienza accumulata.
+- Potenza virtuale.
+- Prossimi sbloccaggi.
+
+Consentire di riordinare e nascondere le schede, selezionare gli indicatori visualizzati e ripristinare la disposizione originale.
+
+Caricare prioritariamente la Home per ridurre i tempi di apertura.
+
+### 6. Programmazione degli allenamenti
+
+Prevedere quattro allenamenti settimanali fissi.
+
+Ogni scheda deve contenere:
+
+- Nome del giorno.
+- Esercizi.
+- Ordine di esecuzione.
+- Gruppi muscolari.
+- Numero di serie.
+- Ripetizioni previste.
+- Recupero.
+- Note.
+- Esercizi alternativi.
+
+Consentire:
+
+- Creazione manuale delle schede.
+- Importazione assistita da PDF.
+- Modifica delle schede.
+- Creazione di cicli differenti.
+- Archiviazione dei programmi precedenti.
+- Selezione della data di entrata in vigore delle modifiche.
+- Conservazione delle versioni precedenti.
+
+Le ripetizioni obiettivo devono essere uguali per tutte le serie dello stesso esercizio, salvo modifica della configurazione dell'esercizio.
+
+### 7. Calendario degli allenamenti
+
+La settimana inizia il lunedì e termina la domenica.
+
+Gli allenamenti possono assumere i seguenti stati:
+
+- Programmato.
+- In corso.
+- Completato.
+- Saltato.
+- Recuperato.
+- Non effettuato.
+
+Consentire di selezionare quale dei quattro giorni saltare e indicarne il motivo.
+
+Motivazioni predefinite:
+
+- Lavoro.
+- Mancanza di tempo.
+- Malattia.
+- Infortunio.
+- Impegni personali.
+- Stanchezza.
+- Altro.
+
+Consentire anche testo libero.
+
+Un allenamento saltato può essere recuperato esclusivamente entro la stessa settimana.
+
+Alla scadenza della domenica, se non recuperato, deve essere registrato automaticamente come saltato, senza assegnazione di XP.
+
+Il passaggio alla settimana successiva deve avvenire automaticamente.
+
+Prevedere statistiche mensili sulle assenze e sulle relative motivazioni.
+
+In caso di malattia o infortunio, consentire la sospensione temporanea degli obiettivi senza penalizzare i progressi Saiyan.
+
+### 8. Allenamento attivo
+
+Visualizzare un esercizio alla volta, mostrando tutte le serie relative all'esercizio selezionato.
+
+Per ogni serie consentire la registrazione di:
+
+- Peso.
+- Ripetizioni.
+- RPE.
+- RIR.
+- Note.
+- Tipologia della serie.
+- Stato di completamento.
+
+Tipologie:
+
+- Riscaldamento.
+- Normale.
+- Drop set.
+- Rest-pause.
+
+I campi non devono essere tutti obbligatori. I valori mancanti non devono essere interpretati come zero.
+
+Prima dell'allenamento consentire di indicare se è stato effettuato un riscaldamento, con descrizione facoltativa in testo libero.
+
+Mostrare automaticamente i valori della sessione precedente, modificabili rapidamente tramite pulsanti più e meno e inserimento numerico diretto.
+
+Consentire incrementi di peso personalizzati per esercizio.
+
+Durante l'allenamento consentire:
+
+- Navigazione tra gli esercizi.
+- Cambio dell'ordine.
+- Sostituzione temporanea con esercizi equivalenti.
+- Aggiunta di serie.
+- Correzione delle serie.
+- Annullamento rapido dell'ultima operazione.
+- Consultazione delle statistiche dell'esercizio.
+- Confronto serie per serie.
+- Consultazione delle ultime cinque sessioni.
+
+Le modifiche temporanee non devono alterare la scheda originale.
+
+### 9. Registrazione dei carichi
+
+Per gli esercizi con manubri registrare il peso del singolo manubrio.
+
+Per gli esercizi unilaterali registrare separatamente lato destro e sinistro.
+
+Per gli esercizi a corpo libero registrare ripetizioni ed eventuale sovraccarico aggiunto.
+
+Consentire di associare varianti e macchinari differenti allo stesso esercizio, mantenendo separato lo storico dei carichi.
+
+Mostrare l'ultimo peso utilizzato senza suggerire automaticamente incrementi.
+
+### 10. Timer e durata
+
+Il timer di recupero deve essere avviato manualmente.
+
+Funzionalità:
+
+- Conto alla rovescia.
+- Pausa.
+- Riavvio.
+- Aggiunta di 15 secondi.
+- Sottrazione di 15 secondi.
+- Recupero previsto.
+- Recupero effettivo.
+- Segnale sonoro quando supportato.
+- Vibrazione quando supportata.
+
+Calcolare il tempo utilizzando riferimenti temporali assoluti, evitando di dipendere esclusivamente da un intervallo JavaScript.
+
+Il timer deve ricostruire correttamente il tempo trascorso dopo il blocco dello schermo o la riapertura dell'app.
+
+Mostrare durata totale dell'allenamento e tempo dedicato a ogni esercizio.
+
+Mantenere lo schermo acceso durante l'allenamento quando consentito dal sistema operativo.
+
+### 11. Salvataggio dell'allenamento
+
+Salvare progressivamente tutti i dati in locale.
+
+In caso di chiusura accidentale, ripristinare:
+
+- Allenamento.
+- Esercizio.
+- Serie.
+- Valori non ancora confermati.
+- Timer.
+- Tempo trascorso.
+
+Consentire di terminare, annullare o riprendere una sessione in corso.
+
+Prima della conclusione, mostrare eventuali esercizi o serie mancanti.
+
+Consentire di indicare il motivo dell'interruzione.
+
+Registrare le ripetizioni effettivamente svolte anche nelle serie incomplete.
+
+Una volta concluso, l'allenamento non deve essere modificabile.
+
+### 12. Riepilogo finale
+
+Mostrare:
+
+- Durata.
+- Esercizi completati.
+- Serie effettuate.
+- Ripetizioni.
+- Volume.
+- Record personali.
+- Note.
+- XP ottenuti.
+- Zeni ottenuti.
+- Eventuali livelli raggiunti.
+- Eventuali trasformazioni o ricompense sbloccate.
+
+Prevedere allenamenti liberi fuori dalla scheda, con storico separato ma incluso nelle statistiche complessive.
+
+### 13. Catalogo esercizi
+
+Ogni esercizio deve contenere:
+
+- Identificativo univoco.
+- Nome.
+- Descrizione.
+- Attrezzatura.
+- Muscoli primari.
+- Muscoli secondari.
+- Immagine o illustrazione utilizzabile legalmente.
+- Varianti.
+- Esercizi equivalenti.
+- Configurazione degli incrementi di peso.
+
+Consentire la creazione di esercizi personalizzati.
+
+Gli esercizi rimossi dalle schede devono essere archiviati senza cancellarne lo storico.
+
+### 14. Statistiche sportive
+
+Calcolare e visualizzare:
+
+- Carichi.
+- Ripetizioni.
+- Volume.
+- Frequenza.
+- Durata.
+- Record di peso.
+- Record di ripetizioni.
+- Serie per gruppo muscolare.
+- Distribuzione degli allenamenti.
+- Assenze.
+- Progressione temporale.
+
+Il volume deve distinguere serie allenanti e riscaldamento.
+
+Per i manubri utilizzare criteri coerenti con il peso del singolo manubrio e il numero di arti effettivamente coinvolti.
+
+Non sommare due volte il volume degli esercizi multiarticolari nel totale generale.
+
+Prevedere mappa anatomica frontale e posteriore, colorata secondo il lavoro effettuato, distinguendo muscoli primari e secondari.
+
+Consentire confronto tra due periodi liberamente selezionabili.
+
+I grafici devono essere interattivi e mostrare i dettagli dei singoli punti.
+
+### 15. Alimentazione
+
+Suddividere la giornata in:
+
+- Colazione.
+- Pranzo.
+- Cena.
+- Spuntini.
+
+Consentire registrazione mediante:
+
+- Ricerca alimenti.
+- Descrizione testuale.
+- Fotografia.
+- Codice a barre.
+- Ricette personali.
+- Pasti abituali.
+- Inserimento manuale.
+
+Consentire l'inserimento contemporaneo di più alimenti, con modifica delle quantità nella stessa schermata.
+
+Salvare pasti completi come modelli riutilizzabili.
+
+Consentire di replicare pasti precedenti modificando le quantità.
+
+Tutti i pasti devono essere modificabili e cancellabili anche successivamente.
+
+La giornata alimentare termina automaticamente a mezzanotte.
+
+Per i pasti dopo mezzanotte proporre una data modificabile manualmente.
+
+### 16. Database alimentare
+
+Integrare, previa verifica di licenze e disponibilità:
+
+- Banche dati nutrizionali italiane.
+- Banche dati internazionali.
+- Prodotti commerciali identificabili tramite codice a barre.
+- Alimenti personalizzati.
+
+Possibili fonti:
+
+- CREA.
+- USDA FoodData Central.
+- Open Food Facts.
+
+Dare priorità alle fonti ufficiali e attendibili.
+
+Ogni alimento deve indicare:
+
+- Fonte.
+- Data di aggiornamento.
+- Valori per 100 g o 100 ml.
+- Stato crudo o cotto.
+- Valori mancanti.
+- Valori stimati.
+- Valori inseriti manualmente.
+
+Non inventare informazioni nutrizionali mancanti.
+
+Consentire di completarle manualmente o mediante fonti alternative attendibili.
+
+La ricerca deve supportare sinonimi, errori di digitazione, categorie, preferiti e frequenza di utilizzo.
+
+### 17. Alimentazione offline
+
+Rendere disponibili offline:
+
+- Catalogo essenziale.
+- Alimenti precedentemente utilizzati.
+- Preferiti.
+- Ricette personali.
+- Pasti abituali.
+- Prodotti già memorizzati.
+
+Il catalogo internazionale completo non deve essere necessariamente scaricato sul dispositivo.
+
+Le funzionalità che richiedono Internet devono rimanere visibili ma disabilitate quando non disponibili.
+
+### 18. Quantità e porzioni
+
+Supportare:
+
+- Grammi.
+- Millilitri.
+- Pezzi.
+- Cucchiai.
+- Bicchieri.
+- Porzioni personalizzate.
+
+Utilizzare conversioni specifiche per alimento, quando disponibili.
+
+Registrare soltanto il peso della parte commestibile.
+
+Distinguere alimento crudo e cotto.
+
+Considerare le variazioni di peso dovute alla cottura senza applicare conversioni arbitrarie.
+
+### 19. Ricette personali
+
+Consentire:
+
+- Creazione di ricette.
+- Inserimento degli ingredienti.
+- Calcolo nutrizionale complessivo.
+- Registrazione del peso finale cotto.
+- Calcolo per grammo e porzione.
+- Gestione degli avanzi.
+- Riutilizzo delle ricette nei giorni successivi.
+- Modifica delle ricette.
+
+Il peso della porzione consumata deve riferirsi al prodotto cotto.
+
+Per ottenere un calcolo corretto, gli ingredienti devono comunque essere registrati con valori coerenti con il loro stato crudo o cotto.
+
+La modifica di una ricetta deve aggiornare anche i pasti precedenti che utilizzano quella ricetta, come richiesto. Prima di applicare la modifica mostrare quali registrazioni storiche verranno ricalcolate.
+
+### 20. Analisi fotografica dei pasti
+
+Non utilizzare servizi AI a pagamento.
+
+Implementare un sistema sperimentale basato su:
+
+- Descrizione facoltativa.
+- Confronto con alimenti conosciuti, se tecnicamente disponibile.
+- Domande guidate.
+- Ingredienti.
+- Quantità.
+- Porzioni abituali.
+- Stima minima, media e massima delle calorie.
+- Conferma manuale.
+
+Non presentare il riconoscimento fotografico come affidabile se non esiste un modello realmente funzionante.
+
+Eliminare le fotografie dei pasti dopo l'analisi e conservare esclusivamente i risultati nutrizionali confermati.
+
+### 21. Calcolo nutrizionale
+
+Utilizzare Mifflin-St Jeor per la stima del metabolismo a riposo.
+
+Calcolare il fabbisogno energetico considerando:
+
+- Peso.
+- Altezza.
+- Età.
+- Dati personali necessari.
+- Attività.
+- Obiettivo fisico.
+- Dati Apple Watch disponibili.
+
+Evitare il doppio conteggio delle calorie attive e del metabolismo a riposo.
+
+Distinguere:
+
+- Dati misurati o importati.
+- Dati stimati.
+- Dati mancanti.
+
+Calcolare:
+
+- Calorie.
+- Proteine.
+- Carboidrati.
+- Grassi.
+- Fibre.
+- Zuccheri.
+- Vitamine.
+- Minerali.
+
+Prevedere obiettivi differenti tra allenamento e riposo.
+
+Gli obiettivi devono evolvere secondo i risultati e i miglioramenti effettivi, non soltanto secondo scadenze annuali.
+
+Ogni modifica significativa deve essere confermata manualmente.
+
+### 22. Bilancio energetico
+
+Mostrare calorie assunte, calorie bruciate e bilancio energetico.
+
+Prevedere analisi giornaliere, settimanali e mensili.
+
+Confrontare il bilancio con l'andamento del peso.
+
+Consentire correzioni proposte, senza applicarle automaticamente.
+
+La distribuzione dei macronutrienti deve adattarsi ai pasti già consumati e ai nutrienti mancanti.
+
+Le analisi devono considerare i dati effettivamente registrati, senza interpretare pasti non registrati come pasti sicuramente non consumati.
+
+### 23. Micronutrienti, acqua e integratori
+
+Mostrare percentuali indicative rispetto ai riferimenti nutrizionali.
+
+Prevedere analisi giornaliere, settimanali e mensili.
+
+Suggerire singoli alimenti utili a integrare nutrienti mancanti, rispettando preferenze, allergie e intolleranze dichiarate.
+
+Non diagnosticare carenze cliniche sulla base del diario alimentare.
+
+Gestire:
+
+- Acqua.
+- Bicchieri.
+- Bottiglie.
+- Quantità personalizzate.
+- Obiettivi idrici.
+- Integratori.
+- Dosaggi.
+- Frequenza.
+- Valori nutrizionali.
+
+### 24. Apple Watch e Apple Salute
+
+Tentare un'integrazione gratuita e quanto più automatica possibile.
+
+Dati desiderati:
+
+- Calorie attive.
+- Calorie a riposo.
+- Passi.
+- Distanza.
+- Frequenza cardiaca.
+- Frequenza cardiaca a riposo.
+- Allenamenti.
+- Sonno.
+- HRV.
+- VO2max.
+
+I dati importati da Apple Salute non devono essere modificabili.
+
+Prevedere inserimento manuale separato quando i dati non sono disponibili.
+
+Una PWA non può accedere direttamente alle API native HealthKit. Valutare un collegamento mediante Comandi Rapidi oppure un componente nativo, documentandone i limiti.
+
+Non simulare dati Apple Watch.
+
+### 25. Sezione Fisico
+
+Consentire registrazione di:
+
+- Peso.
+- Circonferenze corporee.
+- Percentuale di massa grassa, se disponibile.
+- Campi personalizzati.
+- Fotografie.
+
+Registrare una pesata ufficiale al giorno.
+
+Calcolare la media mobile settimanale.
+
+Prevedere confronto settimanale, mensile, semestrale, annuale e biennale.
+
+Conservare lo storico anche oltre due anni, fino ai limiti di spazio disponibili.
+
+### 26. Fotografie fisiche
+
+Archiviare le fotografie esclusivamente in locale.
+
+Suddividere le immagini in:
+
+- Frontale.
+- Laterale.
+- Posteriore.
+
+Fornire una guida per mantenere la stessa posizione.
+
+Consentire il confronto affiancato tra due date, mostrando peso e misure corporee associate.
+
+Comprimere automaticamente le fotografie mantenendo una qualità sufficiente per osservare i progressi.
+
+Non includerle nel normale backup dei dati.
+
+Avvisare chiaramente che la cancellazione dei dati del browser o la perdita del dispositivo può comportare la perdita delle fotografie locali.
+
+### 27. Obiettivi fisici
+
+Supportare percorsi di:
+
+- Massa muscolare.
+- Definizione.
+- Mantenimento.
+
+Archiviare i percorsi precedenti.
+
+Consentire il confronto tra le diverse fasi.
+
+Mostrare una percentuale complessiva di completamento dell'obiettivo.
+
+Al raggiungimento del risultato, proporre il mantenimento oppure un nuovo obiettivo.
+
+Aggiornare i fabbisogni nutrizionali e il percorso sportivo previa conferma.
+
+---
+
+# MODALITÀ SAIYAN
+
+### 28. Principi generali
+
+La modalità Saiyan deve essere motivazionale e integrata nella Home.
+
+Non introdurre combattimenti, multiplayer o classifiche pubbliche.
+
+Il personaggio rappresenta simbolicamente i progressi dell'utente.
+
+La componente videoludica non deve compromettere la precisione delle funzionalità sportive.
+
+### 29. Creazione del personaggio 3D
+
+Realizzare un personaggio tridimensionale in stile anime, personalizzabile al primo accesso.
+
+Consentire:
+
+- Nome.
+- Capigliatura.
+- Colore dei capelli.
+- Occhi.
+- Carnagione.
+- Corporatura.
+- Forma del volto.
+- Sopracciglia.
+- Cicatrici.
+- Barba.
+- Accessori.
+- Colori.
+- Completo.
+
+Prevedere rotazione a 360°.
+
+Non rendere obbligatorie funzioni aggiuntive di zoom, posa o animazioni interattive.
+
+La qualità grafica richiesta è elevata, compatibilmente con le prestazioni dell'iPhone.
+
+Il personaggio deve essere realmente tridimensionale, non una semplice immagine piatta presentata come 3D.
+
+### 30. Architettura grafica 3D
+
+Utilizzare modelli modulari compatibili con Three.js.
+
+Formato consigliato: glTF/GLB.
+
+Separare:
+
+- Corpo.
+- Testa.
+- Capelli.
+- Occhi.
+- Barba.
+- Accessori.
+- Completi.
+- Aure.
+- Ambientazione.
+
+Utilizzare materiali e texture ottimizzati.
+
+Prevedere morph target o parametri equivalenti per la corporatura.
+
+Caricare il renderer soltanto nelle schermate che richiedono il personaggio.
+
+Sospendere il rendering quando la schermata non è visibile.
+
+Conservare localmente gli asset necessari al funzionamento offline.
+
+Utilizzare modelli originali o con licenze compatibili. Non prelevare indiscriminatamente modelli, texture o audio protetti da videogiochi commerciali.
+
+### 31. Personalizzazione iniziale
+
+Rendere disponibili poche caratteristiche estetiche iniziali.
+
+Prevedere cinque capigliature iniziali.
+
+Il catalogo deve essere espandibile con elementi comuni, rari, epici e leggendari.
+
+Consentire modifiche estetiche gratuite illimitate utilizzando gli elementi già posseduti.
+
+L'abbigliamento deve essere organizzato in completi predefiniti, non in singoli indumenti combinabili.
+
+Introdurre completi ispirati alle diverse saghe e varianti originali.
+
+### 32. Evoluzione della corporatura
+
+La corporatura deve evolversi gradualmente in base ai progressi fisici registrati.
+
+Consentire sempre la personalizzazione manuale.
+
+Non dedurre automaticamente massa muscolare o composizione corporea da dati insufficienti.
+
+Le modifiche automatiche devono essere simboliche e non presentate come ricostruzioni scientifiche del corpo reale.
+
+### 33. Esperienza
+
+Gli XP devono derivare da:
+
+- Allenamenti.
+- Completamento della scheda.
+- Alimentazione.
+- Costanza.
+- Recupero.
+- Record personali.
+- Obiettivi.
+- Miglioramenti fisici.
+
+Non premiare allenamenti eccessivi, restrizioni caloriche estreme o attività incompatibili con il recupero.
+
+Il livello massimo non deve avere un limite prefissato.
+
+La difficoltà deve aumentare progressivamente.
+
+Prevedere traguardi speciali in corrispondenza di determinati livelli.
+
+### 34. Formula XP proposta
+
+I seguenti valori costituiscono una configurazione tecnica iniziale, non valori già approvati nel questionario.
+
+Allenamento:
+
+- Sessione valida: fino a 100 XP.
+- Completamento delle serie previste: fino a 50 XP.
+- Completamento della scheda giornaliera: 25 XP.
+- Record personali: 10 XP ciascuno, massimo 30 XP per sessione.
+
+Alimentazione:
+
+- Registrazione significativa della giornata: 10 XP.
+- Rispetto equilibrato degli obiettivi: fino a 20 XP.
+
+Recupero:
+
+- Rispetto del riposo programmato: 10 XP nei giorni pertinenti.
+
+Costanza:
+
+- Completamento della settimana: 100 XP.
+
+Missioni:
+
+- Giornaliera: 20 XP.
+- Settimanale: 100 XP.
+- Mensile: 400 XP.
+
+Le ricompense devono essere accreditate una sola volta.
+
+Prevedere limiti giornalieri e settimanali configurabili.
+
+Non assegnare XP per semplici aperture dell'app o registrazioni duplicate.
+
+### 35. Curva dei livelli proposta
+
+Livello iniziale: 1.
+
+XP iniziali: 0.
+
+Esperienza richiesta per passare dal livello L al successivo:
+
+XP richiesti = arrotonda(150 × L^1,25)
+
+L'esperienza totale deve essere conservata in un registro delle transazioni.
+
+Il livello deve essere calcolato dall'esperienza netta.
+
+I livelli devono essere illimitati.
+
+La curva deve essere simulata su diversi anni di utilizzo prima di essere considerata definitiva.
+
+### 36. Potenza di combattimento
+
+La potenza deve dipendere dagli XP accumulati.
+
+Formula simbolica proposta:
+
+Potenza base = 100 + 2 × XP netti
+
+Potenza visualizzata = Potenza base × moltiplicatore della trasformazione
+
+Visualizzare il risultato tramite un'interfaccia ispirata allo Scouter.
+
+Non presentare la potenza virtuale come misurazione reale della forza fisica.
+
+### 37. Trasformazioni
+
+Prevedere tutte le principali trasformazioni ispirate a Dragon Ball Z, Super e GT, oltre a forme originali.
+
+Lo sblocco deve dipendere esclusivamente dal livello raggiunto.
+
+Non imporre scadenze annuali o temporali.
+
+Proposta iniziale di configurazione:
+
+| Trasformazione | Livello indicativo | Moltiplicatore simbolico |
+|---|---:|---:|
+| Forma base | 1 | 1× |
+| Kaioken | 5 | 2× |
+| Super Saiyan | 10 | 50× |
+| Super Saiyan 2 | 18 | 100× |
+| Super Saiyan 3 | 28 | 400× |
+| Super Saiyan 4 | 40 | 800× |
+| Super Saiyan God | 55 | 1.500× |
+| Super Saiyan Blue | 70 | 2.500× |
+| Blue Evolution | 90 | 4.000× |
+| Ultra Istinto - Segno | 115 | 6.000× |
+| Ultra Istinto completo | 145 | 10.000× |
+| Ultra Ego | 175 | 12.000× |
+| Forma Beast | 210 | 15.000× |
+| Forma originale Ascendente | 260 | 25.000× |
+| Forma originale Infinita | 350 | 50.000× |
+
+I moltiplicatori e i livelli sono convenzioni di gioco proposte, non valori canonici ufficiali.
+
+La progressione deve essere distribuita su più anni.
+
+Consentire di selezionare qualsiasi trasformazione conquistata e tornare alla forma base.
+
+Durante le trasformazioni modificare il colore dei capelli, mantenendo la capigliatura scelta.
+
+Rappresentare le trasformazioni mediante un albero evolutivo.
+
+### 38. Aure energetiche
+
+Prevedere aure animate con:
+
+- Colori differenti.
+- Intensità.
+- Fulmini.
+- Particelle.
+- Effetti energetici.
+
+Le aure devono diventare progressivamente più intense con l'aumento del livello.
+
+Consentire lo sblocco di aure speciali.
+
+Ottimizzare gli effetti per evitare un consumo eccessivo di batteria.
+
+### 39. Rarità
+
+Utilizzare quattro categorie:
+
+- Comune.
+- Raro.
+- Epico.
+- Leggendario.
+
+Gli elementi non ancora disponibili devono essere rappresentati mediante sagome.
+
+Non mostrare necessariamente in anticipo l'aspetto completo degli oggetti bloccati.
+
+### 40. Zeni
+
+Utilizzare una sola valuta virtuale: Zeni.
+
+Gli Zeni devono essere ottenuti esclusivamente attraverso gli allenamenti.
+
+La quantità deve essere proporzionale agli XP sportivi ottenuti.
+
+Formula proposta:
+
+Zeni = parte intera degli XP sportivi / 5
+
+Non assegnare Zeni direttamente per pasti, pesate o semplice apertura dell'app.
+
+Non consentire acquisti con denaro reale.
+
+### 41. Negozio virtuale
+
+Prevedere:
+
+- Catalogo permanente.
+- Catalogo progressivamente ampliato.
+- Ricompense periodiche.
+- Filtri per rarità.
+- Anteprima sul personaggio 3D.
+- Inventario degli oggetti posseduti.
+
+Categorie:
+
+- Capigliature.
+- Completi.
+- Aure.
+- Accessori.
+
+Prezzi iniziali proposti:
+
+| Rarità | Prezzo indicativo |
+|---|---:|
+| Comune | 100–300 Zeni |
+| Raro | 400–900 Zeni |
+| Epico | 1.200–2.500 Zeni |
+| Leggendario | 4.000–8.000 Zeni |
+
+Gli acquisti devono essere confermati e registrati in modo atomico.
+
+Non permettere saldo negativo, acquisti duplicati o perdita di valuta a causa della sincronizzazione.
+
+### 42. Missioni
+
+Prevedere:
+
+- Missioni giornaliere.
+- Missioni settimanali.
+- Missioni mensili.
+
+Adattare le missioni al livello raggiunto.
+
+Esempi:
+
+- Completare l'allenamento programmato.
+- Registrare correttamente i pasti.
+- Completare la settimana.
+- Raggiungere un nuovo record personale.
+- Rispettare il riposo previsto.
+
+Le missioni devono essere compatibili con la scheda reale e non incentivare attività eccessive.
+
+Non penalizzare le missioni non completate.
+
+Consentire il recupero quando compatibile con il programma.
+
+Accreditare automaticamente le ricompense.
+
+### 43. Ambientazioni
+
+Utilizzare ambientazioni ispirate all'universo Dragon Ball, per esempio:
+
+- Pianeta Vegeta.
+- Namecc.
+- Stanza dello spirito e del tempo.
+- Paesaggi terrestri.
+- Ambienti divini.
+
+Realizzare scenari originali coerenti con lo stile desiderato, evitando asset commerciali non autorizzati.
+
+Non rendere obbligatorio lo sblocco delle ambientazioni tramite livelli.
+
+### 44. Animazioni ed effetti sonori
+
+Prevedere:
+
+- Breve animazione energetica al passaggio di livello.
+- Animazione delle trasformazioni.
+- Breve celebrazione dei traguardi.
+- Spiegazione del risultato raggiunto.
+- Effetto sonoro durante gli aumenti di livello.
+
+Non introdurre titoli collezionabili del personaggio.
+
+Utilizzare effetti sonori originali o con licenza compatibile.
+
+### 45. Statistiche virtuali
+
+Prevedere:
+
+- Livello.
+- XP.
+- Potenza.
+- Forza.
+- Resistenza.
+- Disciplina.
+- Recupero.
+
+Collegare simbolicamente queste statistiche ai risultati registrati.
+
+Non confonderle con misurazioni fisiologiche.
+
+Mostrare prossime trasformazioni e ricompense, XP mancanti e percentuale di avanzamento.
+
+### 46. Inattività
+
+Dopo 14 giorni consecutivi di inattività non giustificata, applicare una perdita progressiva di:
+
+- XP.
+- Livelli.
+- Potenza.
+
+Escludere i periodi di sospensione dichiarata per malattia o infortunio, coerentemente con le decisioni precedenti.
+
+Non considerare inattività il normale riposo programmato.
+
+Proposta iniziale:
+
+Dal quindicesimo giorno, sottrarre ogni giorno lo 0,25% degli XP netti, con arrotondamento per difetto.
+
+Non scendere sotto zero XP o sotto il livello 1.
+
+Conservare lo storico dei livelli massimi raggiunti.
+
+Non cancellare gli oggetti estetici già acquistati.
+
+La disponibilità delle trasformazioni deve dipendere dal livello corrente: se il livello scende sotto la soglia richiesta, la forma diventa temporaneamente non equipaggiabile.
+
+Quest'ultima regola è una proposta tecnica da confermare.
+
+Il calcolo deve essere deterministico, evitando penalizzazioni duplicate dopo riapertura o sincronizzazione.
+
+---
+
+# ARCHITETTURA DEI DATI
+
+### 47. Database locale
+
+Prevedere almeno le seguenti entità:
+
+- user_profile
+- user_settings
+- training_programs
+- program_versions
+- training_days
+- exercise_catalog
+- exercise_variants
+- planned_exercises
+- workout_sessions
+- workout_sets
+- workout_notes
+- workout_absences
+- personal_records
+- food_catalog
+- food_sources
+- food_portions
+- food_entries
+- meals
+- meal_templates
+- recipes
+- recipe_ingredients
+- nutrition_targets
+- water_entries
+- supplements
+- supplement_entries
+- health_imports
+- body_measurements
+- body_photos_local
+- physical_goals
+- goal_history
+- avatar_profile
+- avatar_assets
+- avatar_inventory
+- avatar_equipment
+- transformations
+- xp_transactions
+- zeni_transactions
+- missions
+- mission_progress
+- reward_claims
+- inactivity_events
+- sync_queue
+- sync_metadata
+- deletion_tombstones
+- diagnostic_logs
+
+Utilizzare identificativi UUID, date di creazione, date di aggiornamento e versioni dei record.
+
+Le fotografie fisiche devono essere escluse dal database remoto.
+
+### 48. Sincronizzazione
+
+Ogni modifica deve essere salvata immediatamente in locale.
+
+Inserire le modifiche in una coda persistente di sincronizzazione.
+
+Quando Internet torna disponibile e l'app è attiva:
+
+1. Verificare autenticazione.
+2. Inviare le modifiche pendenti.
+3. Ricevere conferma.
+4. Recuperare gli aggiornamenti remoti.
+5. Risolvere eventuali conflitti.
+6. Aggiornare lo stato della sincronizzazione.
+
+Dare priorità alle modifiche locali in caso di conflitto.
+
+Utilizzare identificativi di operazione univoci per evitare duplicazioni.
+
+Le transazioni XP e Zeni devono essere idempotenti.
+
+Gestire le cancellazioni mediante marcatori persistenti, evitando che un record cancellato ricompaia durante la sincronizzazione.
+
+Mostrare:
+
+- Ultima sincronizzazione.
+- Operazioni pendenti.
+- Errori.
+- Tentativi.
+- Pulsante di ripetizione.
+- Spazio cloud occupato.
+- Avviso di spazio quasi esaurito.
+
+### 49. Sicurezza
+
+Applicazione destinata a un solo utente.
+
+Non prevedere registrazione pubblica.
+
+Utilizzare autenticazione privata per il cloud.
+
+Configurare regole di accesso per proprietario dei dati.
+
+Non esporre chiavi amministrative nel frontend.
+
+Consentire revoca delle sessioni cloud.
+
+Prevedere blocco locale facoltativo, chiarendo che un semplice PIN dell'interfaccia non equivale a cifratura del database.
+
+Richiedere doppia conferma per cancellazioni.
+
+Per cancellazioni massive richiedere un'ulteriore conferma esplicita.
+
+Consentire annullamento entro pochi secondi prima di rendere definitiva l'operazione.
+
+### 50. Backup
+
+Prevedere:
+
+- Esportazione manuale completa dei dati, escluse le fotografie fisiche.
+- Ripristino dal cloud.
+- Importazione del backup locale.
+- Verifica dell'integrità dei dati.
+- Controllo della versione del database.
+- Protezione durante gli aggiornamenti.
+- Ripristino in caso di migrazione fallita.
+
+Non cancellare automaticamente lo storico quando lo spazio disponibile diminuisce.
+
+### 51. Esportazione e ricerca
+
+Consentire esportazione PDF e CSV selezionando:
+
+- Periodo.
+- Allenamenti.
+- Alimentazione.
+- Progressi fisici.
+
+Prevedere ricerca globale con filtri combinabili per data, esercizio, alimento, categoria e note.
+
+### 52. Aspetto grafico
+
+Realizzare un'interfaccia professionale, moderna e coerente.
+
+Tema selezionabile:
+
+- Chiaro.
+- Scuro.
+- Estetica Saiyan.
+- Colori personalizzabili.
+
+La componente Saiyan deve avere un'identità grafica originale, con riferimenti allo stile anime e allo Scouter.
+
+Utilizzare:
+
+- Pulsanti grandi.
+- Interazioni rapide.
+- Tipografia leggibile.
+- Contrasti adeguati.
+- Navigazione ottimizzata per una mano.
+- Safe area di iPhone.
+- Animazioni brevi.
+- Schermate senza scorrimento orizzontale indesiderato.
+
+Evitare di sovraccaricare le schermate di allenamento con animazioni decorative.
+
+### 53. Notifiche
+
+Limitare le notifiche esterne a:
+
+- Timer di recupero.
+- Promemoria di allenamento.
+
+Mostrare gli altri avvisi all'interno dell'app.
+
+Non promettere notifiche offline o vibrazione a schermo bloccato se non supportate da iOS e dalla configurazione PWA.
+
+### 54. Struttura del repository
+
+Organizzare il progetto indicativamente in:
+
+- src/app
+- src/components
+- src/features/home
+- src/features/workout
+- src/features/nutrition
+- src/features/body
+- src/features/saiyan
+- src/features/settings
+- src/domain
+- src/database
+- src/services
+- src/sync
+- src/workers
+- src/utils
+- src/styles
+- src/config
+- public/icons
+- public/assets/models
+- public/assets/textures
+- public/assets/audio
+- public/assets/foods
+- tests/unit
+- tests/integration
+- tests/e2e
+- supabase/migrations
+- docs
+- .github/workflows
+
+Separare le configurazioni delle formule XP, trasformazioni, prezzi e ricompense dal codice dell'interfaccia.
+
+### 55. Pubblicazione GitHub Pages
+
+Fornire:
+
+- Codice sorgente completo.
+- package.json.
+- File di configurazione Vite.
+- Manifest PWA.
+- Service Worker.
+- Icone.
+- Configurazione del percorso base del repository.
+- Workflow GitHub Actions.
+- Configurazione cloud di esempio.
+- Migrazioni SQL.
+- Regole di sicurezza.
+- README.
+- Istruzioni di installazione su iPhone.
+
+La build deve essere generabile con npm ci e npm run build.
+
+Configurare la navigazione affinché funzioni anche nel sottopercorso GitHub Pages.
+
+### 56. Collaudo obbligatorio
+
+Verificare:
+
+- Primo accesso.
+- Creazione personaggio.
+- Installazione PWA.
+- Apertura offline.
+- Salvataggio locale.
+- Ripristino sessione.
+- Timer.
+- Allenamento completo.
+- Allenamento saltato.
+- Recupero settimanale.
+- Passaggio alla settimana successiva.
+- Inserimento alimenti.
+- Ricette.
+- Ricalcolo storico.
+- Calorie.
+- Macronutrienti.
+- Valori mancanti.
+- Fotografie locali.
+- Grafici.
+- Record.
+- XP.
+- Zeni.
+- Acquisti.
+- Trasformazioni.
+- Missioni.
+- Penalità per inattività.
+- Sincronizzazione.
+- Cancellazioni.
+- Ripristino backup.
+- Aggiornamenti.
+- Assenza di duplicazioni.
+- Sicurezza dei dati.
+- Rendering 3D offline.
+- Prestazioni su iPhone.
+
+Utilizzare test unitari, test di integrazione e test end-to-end.
+
+Non dichiarare superati i test che non sono stati realmente eseguiti.
+
+### 57. Direttiva finale per Codex
+
+Costruire immediatamente l'intera applicazione, non soltanto un mockup.
+
+Procedere autonomamente con un'architettura modulare, implementando tutte le funzionalità fattibili e mantenendo chiaramente identificabili quelle che richiedono configurazioni esterne.
+
+Non utilizzare pulsanti fittizi, dati personali inventati, sincronizzazioni simulate o integrazioni dichiarate funzionanti senza esserlo.
+
+Le formule di gioco proposte devono essere configurabili e sottoposte a simulazione.
+
+Consegnare il progetto completo, pronto per essere caricato su GitHub, con documentazione, istruzioni di avvio, configurazione, pubblicazione e rapporto dei test effettuati.
