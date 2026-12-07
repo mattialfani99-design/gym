@@ -48,12 +48,26 @@ npm audit
 
 I test browser locali usano Google Chrome installato. In CI Playwright usa Chromium. Vedere [rapporto dei test](docs/TEST.md) per risultati eseguiti e limiti, compreso il mancato collaudo su iPhone fisico.
 
+Per riprodurre in PowerShell il percorso e il browser della pubblicazione su GitHub Pages:
+
+```powershell
+npx playwright install chromium
+$env:CI = "true"
+$env:VITE_BASE_PATH = "/gym/"
+npm run build
+npm run test:e2e
+Remove-Item Env:CI
+Remove-Item Env:VITE_BASE_PATH
+```
+
+Il percorso deve essere lo stesso nella build e nei test. Il server di test usa la porta 4173 in modo esclusivo: chiudere eventuali anteprime già avviate su quella porta. I test avviano un server nuovo per evitare di verificare accidentalmente una build precedente.
+
 ## GitHub Pages
 
 1. Creare un repository e caricare i sorgenti, `package-lock.json`, `public`, `supabase`, `docs` e `.github`. Escludere `node_modules`, `.env`, backup e dati personali.
 2. Impostare il branch principale `main`.
 3. In **Settings → Pages → Build and deployment**, selezionare **GitHub Actions**.
-4. Il workflow `pages.yml` installa con `npm ci`, esegue test, simulazione e test browser, compila con il sottopercorso del repository e pubblica `dist`.
+4. Il workflow `pages.yml` installa con `npm ci`, esegue test e simulazione, compila con il sottopercorso del repository, verifica quella stessa build con i test browser e pubblica `dist` senza ricompilarla dopo il collaudo.
 5. Se il repository è `gym`, il percorso è `/gym/`. Per una compilazione manuale impostare `VITE_BASE_PATH=/gym/`; per un dominio alla radice usare `/`.
 
 La navigazione usa hash (`/#Home`, `/#Allenamento`), senza necessità di riscritture server. Gli asset sono relativi al percorso configurato. La build locale predefinita usa `./`.

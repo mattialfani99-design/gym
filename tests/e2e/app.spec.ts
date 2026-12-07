@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 test("PIN locale facoltativo e riapertura protetta", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continua", exact: true }).click();
   await page.getByRole("button", { name: "Entra nella tua Home" }).click();
   await page
@@ -32,7 +32,7 @@ test("primo accesso, sessione ripristinata, timer e salvataggio definitivo", asy
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("./");
   await expect(
     page.getByRole("heading", { name: "Ogni percorso ha un protagonista." }),
   ).toBeVisible();
@@ -100,7 +100,7 @@ test("primo accesso, sessione ripristinata, timer e salvataggio definitivo", asy
 test("alimento con valori mancanti, pasto, ricetta e foto locale", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continua", exact: true }).click();
   await page.getByRole("button", { name: "Entra nella tua Home" }).click();
   await page
@@ -124,9 +124,19 @@ test("alimento con valori mancanti, pasto, ricetta e foto locale", async ({
     .getByRole("button", { name: "Aggiungi Colazione", exact: true })
     .click();
   await page.getByRole("button", { name: /Alimento di test/ }).click();
-  await page.getByRole("button", { name: "Conferma 1 alimenti" }).click();
+  const mealDialog = page.getByRole("dialog", {
+    name: "Aggiungi · Colazione",
+    exact: true,
+  });
+  await mealDialog.getByRole("button", { name: "Conferma 1 alimenti" }).click();
+  await expect(mealDialog).toBeHidden();
+  const breakfast = page.locator(".meals-grid .card").filter({
+    has: page.getByRole("heading", { name: "Colazione", exact: true }),
+  });
   await expect(
-    page.getByText("Alimento di test", { exact: true }),
+    breakfast
+      .locator(".food-entry")
+      .getByText("Alimento di test", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText("incompleto", { exact: false }).first(),
@@ -150,12 +160,32 @@ test("alimento con valori mancanti, pasto, ricetta e foto locale", async ({
 test("PWA cache, avatar 3D e apertura offline senza overflow", async ({
   page,
   context,
+  baseURL,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
+  const appURL = new URL("./", baseURL);
+  await expect(page).toHaveURL(appURL.href);
+  const manifestHref = await page
+    .locator('link[rel="manifest"]')
+    .getAttribute("href");
+  expect(manifestHref).toBeTruthy();
+  const manifestURL = new URL(manifestHref!, appURL);
+  expect(manifestURL.pathname.startsWith(appURL.pathname)).toBe(true);
+  const manifestResponse = await page.request.get(manifestURL.href);
+  expect(manifestResponse.ok()).toBe(true);
+  const manifest = await manifestResponse.json();
+  expect(new URL(manifest.start_url, manifestURL).href).toBe(appURL.href);
+  expect(new URL(manifest.scope, manifestURL).href).toBe(appURL.href);
   await page.getByRole("button", { name: "Continua", exact: true }).click();
   await page.getByRole("button", { name: "Entra nella tua Home" }).click();
   await expect(page.locator(".avatar-stage canvas")).toBeVisible();
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  const registration = await page.evaluate(async () => {
+    const sw = await navigator.serviceWorker.ready;
+    return { scope: sw.scope, scriptURL: sw.active?.scriptURL };
+  });
+  expect(registration.scope).toBe(appURL.href);
+  expect(registration.scriptURL).toBe(new URL("sw.js", appURL).href);
   await page.screenshot({
     path: "test-results/home-mobile.png",
     fullPage: true,
@@ -207,38 +237,86 @@ function fixturePdf() {
 test("importazione PDF reale con worker locale e revisione", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continua", exact: true }).click();
   await page.getByRole("button", { name: "Entra nella tua Home" }).click();
   await page
     .getByRole("button", { name: "Configura allenamento", exact: true })
     .click();
   await page.getByRole("button", { name: "Modifica programma" }).click();
-  await page
+  const dialog = page.getByRole("dialog", {
+    name: "Programma · nuova versione",
+    exact: true,
+  });
+  await dialog
     .getByText("Importazione assistita da PDF", { exact: true })
     .click();
-  await page
-    .locator('input[accept="application/pdf,.pdf"]')
-    .setInputFiles({
-      name: "scheda.pdf",
-      mimeType: "application/pdf",
-      buffer: fixturePdf(),
-    });
+  await page.locator('input[accept="application/pdf,.pdf"]').setInputFiles({
+    name: "scheda.pdf",
+    mimeType: "application/pdf",
+    buffer: fixturePdf(),
+  });
   await expect(page.getByLabel("Testo della scheda, modificabile")).toHaveValue(
     /Panca piana 3 x 10/,
   );
   await page
     .getByRole("button", { name: "Aggiungi righe al giorno A, poi verifica" })
     .click();
-  await expect(page.getByLabel("Serie", { exact: true })).toHaveValue("3");
+  await expect(dialog.getByLabel("Serie", { exact: true })).toHaveValue("3");
   await expect(
-    page.getByLabel("Ripetizioni per serie", { exact: true }),
+    dialog.getByLabel("Ripetizioni per serie", { exact: true }),
   ).toHaveValue("10");
-  await page.getByRole("button", { name: "Salva nuova versione" }).click();
-  await expect(page.getByText("Panca piana", { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByLabel("Recupero (secondi)", { exact: true }),
+  ).toHaveValue("90");
+  await dialog.getByRole("button", { name: "Salva nuova versione" }).click();
+
+  // The dialog closes only after the IndexedDB transaction commits. A global
+  // text locator races this commit and also matches the catalog's four options.
+  await expect(dialog).toBeHidden();
+  const dayA = page.locator(".training-grid .card").filter({
+    has: page.getByRole("heading", { name: "Giorno A", exact: true }),
+  });
+  const importedExercise = dayA.locator(".exercise-preview");
+  await expect(dayA).toHaveCount(1);
+  await expect(
+    importedExercise.getByText("Panca piana", { exact: true }),
+  ).toHaveCount(1);
+  await expect(
+    importedExercise.getByText("Panca piana", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    importedExercise.getByText("3 × 10", { exact: true }),
+  ).toBeVisible();
+
+  // A reload discards React state: the program must be read back from IndexedDB.
+  await page.reload();
+  await expect(
+    importedExercise.getByText("Panca piana", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    importedExercise.getByText("3 × 10", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Modifica programma" }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel("Serie", { exact: true })).toHaveValue("3");
+  await expect(
+    dialog.getByLabel("Ripetizioni per serie", { exact: true }),
+  ).toHaveValue("10");
+  await expect(
+    dialog.getByLabel("Recupero (secondi)", { exact: true }),
+  ).toHaveValue("90");
+  await dialog.getByRole("button", { name: "Chiudi", exact: true }).click();
+  await dayA.getByRole("button", { name: "Inizia", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Panca piana", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^Completa serie \d+$/ }),
+  ).toHaveCount(3);
 });
 test("misure, foto locali, backup e ripristino", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continua", exact: true }).click();
   await page.getByRole("button", { name: "Entra nella tua Home" }).click();
   await page
@@ -278,7 +356,7 @@ test("misure, foto locali, backup e ripristino", async ({ page }) => {
 });
 test("layout desktop e navigazione senza overflow", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
+  await page.goto("./");
   await page.getByRole("button", { name: "Continua", exact: true }).click();
   await page.getByRole("button", { name: "Entra nella tua Home" }).click();
   await expect(page.locator(".sidebar")).toBeVisible();

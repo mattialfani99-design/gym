@@ -1,5 +1,45 @@
 # Rapporto dei controlli eseguiti
 
+## Aggiornamento del 7 dicembre 2026: correzione workflow GitHub Pages
+
+La violazione strict mode del test PDF era dovuta alla combinazione di un selettore globale ambiguo e di un'attesa mancante: il click su “Salva nuova versione” non attende la conclusione della transazione IndexedDB. Durante quella finestra il dialog contiene ancora il nome dell'esercizio e le quattro opzioni dei cataloghi. Playwright può quindi rilevare cinque elementi prima che il dialog venga rimosso; una diversa velocità di esecuzione cambia la probabilità del fallimento. Non è stato riscontrato un difetto nel parser PDF o nel salvataggio del programma.
+
+Il test ora attende esplicitamente la chiusura del dialog, che nell'app avviene soltanto dopo `await put(...)`, e cerca l'esercizio nella sola anteprima della scheda “Giorno A”, verificandone anche l'unicità. Dopo `page.reload()` controlla nuovamente esercizio e `3 × 10`, riapre il programma e verifica 3 serie, 10 ripetizioni e 90 secondi; infine avvia la sessione salvata e verifica le tre serie. Non sono stati aggiunti ritardi arbitrari, retry, skip o selezioni con `.first()` per aggirare l'ambiguità.
+
+La prima suite completa ha inoltre riprodotto lo stesso difetto di sincronizzazione nel test alimentare: il nome dell'alimento era presente contemporaneamente nel dialog e nel diario. Anche quel controllo ora attende la chiusura del dialog e verifica l'alimento nella sola colazione salvata.
+
+### Risultati realmente eseguiti dopo la correzione
+
+| Ambiente / controllo | Esito |
+|---|---|
+| Windows, Node 20.19.5: `npm test` | 31/31 test unitari e integrazione superati |
+| Windows: simulazione e build TypeScript/Vite | Riuscite |
+| Windows, Chrome locale, build alla radice | 7/7 test E2E superati |
+| Windows, Chromium Playwright, `CI=true`, build `/gym/` | 7/7 test E2E superati |
+| Windows, Chromium, `/gym/`, test PDF ripetuto cinque volte | 5/5 superati, inclusa persistenza |
+| Ubuntu 26.04 WSL, Node 22.23.5 / npm 10.9.9: installazione pulita `npm ci` | Riuscita, nessuna vulnerabilità segnalata |
+| Ubuntu WSL, Node 22: unità/integrazione e simulazione | 31/31 test superati e simulazione riuscita |
+| Ubuntu WSL, Node 22: build `/gym/` | Riuscita, nessun errore di import o maiuscole/minuscole |
+| Ubuntu WSL, Node 22, Chromium Playwright, `/gym/` | 7/7 test E2E superati |
+| Formattazione Prettier dei file TS modificati e `git diff --check` | Riusciti |
+
+Chromium gestito da Playwright è la versione 159.0.8154.6 in entrambi i sistemi. Il primo tentativo browser WSL era bloccato dall'assenza di `libnspr4`, `libnss3` e ALSA, prima di eseguire le azioni dell'app. Le librerie ufficiali Ubuntu sono state scaricate ed estratte nella sola area di verifica isolata, senza installazioni globali; ripetendo la suite con il runtime completo, tutti i sette test sono passati. Il workflow conserva `playwright install --with-deps chromium`, che prepara queste dipendenze nel runner.
+
+### Configurazione e percorso di pubblicazione
+
+- `VITE_BASE_PATH` è ora impostata per l'intero job: per il repository `gym` vale `/gym/`, sia nella build sia nei test.
+- Le navigazioni E2E usano `./` rispetto alla `baseURL`, anziché `/`, che ignorava il sottopercorso.
+- Il test PWA verifica URL iniziale, URL del manifest, `start_url`, `scope`, URL del service worker e riapertura offline sul percorso configurato. Il test PDF verifica il caricamento reale del worker e il salvataggio su quello stesso percorso.
+- Il server di test è nuovo per ogni esecuzione e usa `--strictPort`; una vecchia anteprima non può mascherare errori della build appena generata.
+- Lingua `it-IT` e fuso `Europe/Rome` sono espliciti in entrambi gli ambienti browser.
+- Il workflow compila una volta, esegue gli E2E su quella build e carica lo stesso `dist`; la ricompilazione successiva ai test è stata rimossa. Un fallimento dei test continua a bloccare la pubblicazione.
+
+Nessun file in `src/`, nessuna funzionalità e nessuno stile sono stati modificati. Ubuntu WSL è un confronto Linux reale, ma non è il runner ospitato GitHub: il nuovo workflow remoto e la pubblicazione effettiva restano da verificare dopo il push di queste modifiche. I limiti funzionali della prima consegna, estranei a questa correzione, restano documentati in `COPERTURA.md`.
+
+---
+
+## Collaudo iniziale del 6 dicembre 2026
+
 Data: 6 dicembre 2026. Ambiente: Windows, Node 20.19.5, npm 10.8.2, Chrome installato controllato da Playwright. Viewport mobile iPhone 13 Pro Max (428 × 926 CSS px), più viewport desktop 1440 × 1000. **Chrome con viewport iPhone non è Safari né un iPhone fisico.**
 
 ## Risultati

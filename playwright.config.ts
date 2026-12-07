@@ -1,11 +1,19 @@
 import { defineConfig, devices } from "@playwright/test";
+// Match the path compiled into Vite, including GitHub Pages' /gym/ prefix.
+const basePath = process.env.VITE_BASE_PATH || "/";
+const baseURL = new URL(
+  basePath === "./" ? "/" : basePath,
+  "http://127.0.0.1:4173",
+).href;
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
   workers: 1,
   timeout: 60000,
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL,
+    locale: "it-IT",
+    timezoneId: "Europe/Rome",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
@@ -20,8 +28,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run preview -- --port 4173",
-    url: "http://127.0.0.1:4173",
-    reuseExistingServer: !process.env.CI,
+    command: "npm run preview -- --port 4173 --strictPort",
+    url: baseURL,
+    reuseExistingServer: false,
   },
 });
